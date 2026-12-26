@@ -42,7 +42,7 @@ enum FileReader {
         switch FileAccess.checkRead(requested, home: home) {
         case .failure(let refusal): return ("could not read \(requested.prefix(200)): \(refusal.note)", nil)
         case .success(let path):
-            let text = await Task.detached { text(of: path) }.value
+            let text = await Task.detached { Self.text(of: path) }.value
             guard let text, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
                 return ("could not read \(path): it is missing, empty, or a scan with no text in it", nil)
             }

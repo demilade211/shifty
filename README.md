@@ -8,8 +8,8 @@ it at any moment.
 It runs on **your own OpenAI API key**, so you pay only for what you use. There is no subscription
 and no Shifty server.
 
-> Early and personal. Shifty is built and tested on one Mac. The app is not signed with an Apple
-> Developer ID yet, so on another Mac macOS will ask you to allow it in System Settings.
+> Early and personal. Shifty is built and tested on one Mac. There is no ready-made download yet: you
+> build it on your own Mac in a few steps, described under [Install](#install).
 
 ## What it can do
 
@@ -38,24 +38,129 @@ and no Shifty server.
 - Questions and answers are never written to disk. Your key is kept in the macOS Keychain.
 - A monthly spending limit (default $10) stops all requests once reached.
 
-## Requirements
+## Install
 
-- macOS 14.2 or later (some speech features need macOS 26)
-- Xcode with Swift 6
-- An OpenAI API key
+Shifty is installed by building it from this code on your own Mac. It takes about 10 minutes, most of
+it waiting for downloads. You type a few commands into **Terminal** (press Command+Space, type
+"Terminal", press Return).
 
-## Build and run
+**You need:** macOS 14.2 or later (some speech features need macOS 26), about 3 GB of free space, and an
+OpenAI API key from [platform.openai.com/api-keys](https://platform.openai.com/api-keys) with a little
+credit on the account.
+
+### 1. Install Apple's developer tools
+
+```bash
+xcode-select --install
+```
+
+A window asks to install the Command Line Tools. Click **Install** and wait for it to finish. If it says
+they are already installed, go to the next step.
+
+You do not need the full Xcode app to build Shifty. You need it only to run the unit tests.
+
+### 2. Download Shifty
+
+```bash
+cd ~/Documents
+git clone https://github.com/demilade211/shifty.git
+cd shifty/apps/mac
+```
+
+You can also download the ZIP from the green **Code** button on GitHub, unzip it, and `cd` into its
+`apps/mac` folder.
+
+### 3. Build the app
+
+```bash
+bash scripts/build-app.sh release
+```
+
+The first build takes a few minutes. It ends with `Built …/build/Shifty.app`.
+
+### 4. Move it to Applications and open it
+
+```bash
+cp -R build/Shifty.app /Applications/
+open /Applications/Shifty.app
+```
+
+Shifty has **no Dock icon**. Look for its small face in the **menu bar** at the top right of the screen.
+On a crowded menu bar it can be hidden behind the notch: quit an app or two to make room.
+
+### 5. Add your API key
+
+Click the face in the menu bar, choose **Settings…**, and paste your key into **OpenAI API key**. It is
+saved in your Mac's Keychain, never in a file.
+
+### 6. Allow what macOS asks for
+
+The first time you use each feature, macOS asks for permission. Click **Open System Settings** and
+switch Shifty on in **Privacy & Security**:
+
+| Permission | Used for |
+|---|---|
+| Screen Recording (Screen & System Audio Recording) | seeing your screen when you ask |
+| Accessibility | clicking and typing for you |
+| Microphone and Speech Recognition | listening when you talk to it |
+
+After you allow Screen Recording or Accessibility, quit Shifty from its menu and open it again.
+
+### 7. Try it
+
+Press **Control+Option+Space** and type a question about your screen, or choose **Show Me a Demo** from the
+menu.
+
+### Updating
+
+```bash
+cd ~/Documents/shifty && git pull
+cd apps/mac && bash scripts/build-app.sh release
+rm -rf /Applications/Shifty.app && cp -R build/Shifty.app /Applications/
+```
+
+If a permission stops working after an update, switch Shifty off and on again in System Settings.
+
+## Troubleshooting
+
+**`xcrun: error: invalid active developer path` or `unable to find utility "swift"`.** The developer
+tools are missing or were removed by a macOS update. Run `xcode-select --install` and try again. If that
+says they are installed but the error stays, reinstall them:
+
+```bash
+sudo rm -rf /Library/Developer/CommandLineTools
+xcode-select --install
+```
+
+**`xcrun: error: missing DEVELOPER_DIR path: /Applications/Xcode.app/Contents/Developer`.** You have an
+older copy of Shifty whose scripts required Xcode. Get the latest code (`git pull`, or download the ZIP
+again) and build again with the steps above. You do not need to install Xcode.
+
+**`Shifty: DEVELOPER_DIR is set to …, which does not exist`.** Run `unset DEVELOPER_DIR` and build again.
+
+**"You have not agreed to the Xcode license".** Run `sudo xcodebuild -license accept`, or open Xcode once.
+
+**`Shifty needs Swift 6 or later`.** Update macOS, Xcode or the Command Line Tools in **System Settings >
+General > Software Update**.
+
+**`Permission denied` when running a script.** Start it with `bash`, as in the steps above.
+
+**Nothing appears after opening the app.** Shifty lives in the menu bar, not the Dock. If you still cannot
+see it, check Activity Monitor for "Shifty".
+
+**Shifty cannot see the screen even though it is switched on.** Remove Shifty from the Screen Recording
+list with the minus button, open Shifty again and allow it once more.
+
+### For developers
 
 ```bash
 cd apps/mac
-scripts/test.sh               # unit tests
-scripts/build-app.sh release  # writes apps/mac/build/Shifty.app
+bash scripts/test.sh          # unit tests (needs the full Xcode app)
+bash scripts/build-app.sh debug
 open build/Shifty.app
 ```
 
-On first use, add your API key in Settings and allow what macOS asks for: Screen Recording (to see the
-screen), Accessibility (to click and type), Microphone and Speech Recognition (to listen).
-
+The scripts find Xcode or the Command Line Tools themselves. To pick one, set `DEVELOPER_DIR`.
 `scripts/make-icon.sh` redraws `Resources/AppIcon.icns` from the app's own drawing code.
 
 ## Costs

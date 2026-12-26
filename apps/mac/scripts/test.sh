@@ -1,6 +1,6 @@
 #!/bin/bash
-# Runs the unit tests. Uses Xcode's tools without changing the system-wide setting.
+# Runs the unit tests. They need the full Xcode app (for XCTest), not just the Command Line Tools.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
+source scripts/developer-tools.sh xcode
 swift test

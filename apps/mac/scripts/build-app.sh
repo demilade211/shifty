@@ -2,7 +2,7 @@
 # Builds Shifty.app into apps/mac/build. Usage: scripts/build-app.sh [debug|release]
 set -euo pipefail
 cd "$(dirname "$0")/.."
-export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
+source scripts/developer-tools.sh
 configuration="${1:-release}"
 swift build -c "$configuration" --product Shifty
 app="build/Shifty.app"

@@ -373,6 +373,14 @@ Update this file after every meaningful implementation change.
 - 2026-12-26: Getting ready for GitHub: a root README for visitors and a root .gitignore (build
   output, .swiftpm, xcuserdata, .env, logs). Scanned for keys and personal details: none found; the
   spelling tests use a friend's first name. No git repository yet, no licence chosen.
+- 2026-12-26: Install fix for other Macs. A visitor's build failed on a missing developer path: the
+  scripts forced `/Applications/Xcode.app`. New `scripts/developer-tools.sh` (sourced by all three
+  scripts) uses `DEVELOPER_DIR` if set, else any Xcode in /Applications, else `xcode-select -p`, and
+  explains each failure (no tools, bad path, licence, Swift < 6, tests without Xcode). The app builds
+  with the Command Line Tools alone (checked with Swift 6.3.1); tests need Xcode for XCTest. That newer
+  Swift found two compile errors Xcode's accepted: a name clash in `FileReader.read` and a sum too slow
+  to type-check in `AskPanel.hideWhenRead`; both fixed. README now has a step-by-step Install and
+  Troubleshooting section. 58 tests pass.
 
 ### How acting works
 
@@ -469,7 +477,9 @@ Real API, sample picture (1440x931), 5 questions per setup, average seconds to f
 ## Session Notes
 
 - Build: `apps/mac/scripts/build-app.sh`, then open `apps/mac/build/Shifty.app`.
-- Test: `apps/mac/scripts/test.sh`. Both use Xcode without changing system settings.
+- Test: `apps/mac/scripts/test.sh` (needs full Xcode). Both find the developer tools via
+  `scripts/developer-tools.sh` without changing system settings; the build also works with only the
+  Command Line Tools.
 - Real timings: `/usr/bin/log show --last 1h --predicate 'subsystem == "com.shifty.mac"'`.
   Timings only; questions and replies are never logged.
 - Debug builds accept `--demo`, `--settings`, `--ask=…`, and `SHIFTY_TEST_API` for a

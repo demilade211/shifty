@@ -401,7 +401,12 @@ private struct AskView: View {
     /// Nobody should have to close Shifty after every answer. Drawings stay until cleared.
     private func hideWhenRead() async {
         guard let text = restingText else { return }
-        let seconds = max(6, Double(text.split(separator: " ").count) * 0.4) + (session.suggestions.isEmpty ? 0 : 5) + (session.photos.isEmpty ? 0 : 8) + (session.morningTasks.isEmpty ? 0 : 40)
+        // Kept as separate terms: one long sum is too slow for newer compilers to type-check.
+        let reading: Double = max(6, Double(text.split(separator: " ").count) * 0.4)
+        let suggestions: Double = session.suggestions.isEmpty ? 0 : 5
+        let photos: Double = session.photos.isEmpty ? 0 : 8
+        let morning: Double = session.morningTasks.isEmpty ? 0 : 40
+        let seconds = reading + suggestions + photos + morning
         try? await Task.sleep(for: .seconds(seconds))
         if !Task.isCancelled { hide() }
     }
