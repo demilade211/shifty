@@ -1,0 +1,14 @@
+# macOS
+.DS_Store
+
+# Swift Package Manager and Xcode
+.build/
+build/
+.swiftpm/
+xcuserdata/
+*.xcuserstate
+DerivedData/
+
+# Never commit keys or local logs
+.env
+*.log
